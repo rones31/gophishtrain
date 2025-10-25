@@ -1,0 +1,84 @@
+<!-- index.html — Educational landing page (SAFE: no credential collection) -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Security Awareness — Training</title>
+  <style>
+    :root{--bg:#f6f9fc;--card:#fff;--accent:#0b66ff;--muted:#6b6f76}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);margin:0;padding:28px}
+    .container{max-width:760px;margin:32px auto}
+    .card{background:var(--card);border-radius:12px;padding:28px;box-shadow:0 6px 22px rgba(6,24,48,0.08)}
+    h1{margin:0 0 6px;font-size:22px}
+    p.lead{color:var(--muted);margin:6px 0 18px}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:18px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .btn{padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,102,255,0.12)}
+    .note{margin-top:12px;font-size:13px;color:var(--muted)}
+    footer{margin-top:18px;font-size:12px;color:#9aa0a6}
+    pre{background:#f4f6f9;padding:12px;border-radius:6px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">Security Awareness — Training</h1>
+      <p class="lead" id="greeting">Hi — thanks for checking your security settings.</p>
+
+      <div class="meta" id="meta">This page is part of an authorized security awareness exercise.</div>
+
+      <div id="details">
+        <p><strong>What happened:</strong> You clicked a link in an email that was part of a training exercise.</p>
+        <p><strong>When:</strong> <span id="clickedAt">loading…</span></p>
+      </div>
+
+      <div class="actions">
+        <a class="btn" id="takeTraining" href="https://example.com/security-refresher" target="_blank" rel="noopener">Take the 5-minute security refresher</a>
+        <button class="btn ghost" id="report">Report this email</button>
+        <button class="btn ghost" id="falsePositive">This was a mistake</button>
+      </div>
+
+      <p class="note">
+        <strong>Important:</strong> This page does not ask for your password or capture any credential. If any site ever asks you to type your password into a page linked from email, do not enter it — contact your security team.
+      </p>
+
+      <footer>
+        Authorized training exercise • For questions contact security@yourcompany.example
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Safe: we only read query params for display (no credential capture)
+    (function(){
+      function qs(name){
+        const params = new URLSearchParams(location.search);
+        return params.get(name) || '';
+      }
+      // GoPhish provides template variables when launching emails. Typical fields:
+      // {{.FirstName}}, {{.LastName}}, {{.Email}}, {{.Date}} etc.
+      // If you paste this page into GoPhish landing page editor, those fields will be replaced server-side.
+      const first = decodeURIComponent(qs('first') || '{{.FirstName}}');
+      const email = decodeURIComponent(qs('email') || '{{.Email}}');
+      const now = new Date().toLocaleString();
+
+      const greeting = document.getElementById('greeting');
+      const meta = document.getElementById('meta');
+      const clickedAt = document.getElementById('clickedAt');
+
+      greeting.textContent = first ? `Hi ${first}, thanks for checking your security settings.` : 'Hi — thanks for checking your security settings.';
+      meta.textContent = email ? `This page is part of an authorized security awareness exercise for ${email}.` : 'This page is part of an authorized security awareness exercise.';
+      clickedAt.textContent = now;
+
+      document.getElementById('report').addEventListener('click', function(){
+        alert('Thank you — this would open your reporting workflow in a real campaign. (Demo only)');
+      });
+      document.getElementById('falsePositive').addEventListener('click', function(){
+        alert('Marked as false positive. No data was collected.');
+      });
+    })();
+  </script>
+</body>
+</html>
